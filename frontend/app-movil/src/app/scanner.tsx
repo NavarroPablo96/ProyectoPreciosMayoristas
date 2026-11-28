@@ -6,8 +6,53 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 export default function ScannerScreen() {
   const router = useRouter();
+  const irARegistrar = () => {
+    router.push({
+      pathname: '/register-product',
+      params: { codigo: barcode! },
+    });
+  };
+
   const [permission, requestPermission] = useCameraPermissions();
+
   const [barcode, setBarcode] = useState<string | null>(null);
+
+  // Nuevos estados para consultar productos
+  const [producto, setProducto] = useState<any>(null);
+  const [mensaje, setMensaje] = useState('');
+
+  
+const buscarProducto = async (codigo: string) => {
+  try {
+    const respuesta = await fetch(
+      `http://192.168.1.61:3000/productos/${codigo}`
+    );
+
+    if (respuesta.status === 404) {
+      setProducto(null);
+      setMensaje('Producto no encontrado. Podés registrarlo.');
+      return;
+    }
+
+    if (!respuesta.ok) {
+      throw new Error('Error al consultar el producto');
+    }
+
+    const datos = await respuesta.json();
+
+    console.log('Producto encontrado:', datos);
+
+    router.push({
+      pathname: '/product',
+      params: { codigo: codigo },
+    });
+
+  } catch (error) {
+    console.error('Error al buscar producto:', error);
+    setMensaje('No se pudo conectar con el servidor');
+  }
+};
+
 
   if (!permission) {
     return <View style={styles.container} />;
@@ -35,7 +80,12 @@ export default function ScannerScreen() {
           barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e'],
         }}
         onBarcodeScanned={
-          barcode ? undefined : ({ data }) => setBarcode(data)
+          barcode
+            ? undefined
+            : ({ data }) => {
+                setBarcode(data);
+                buscarProducto(data);
+              }
         }
       />
 
@@ -43,10 +93,27 @@ export default function ScannerScreen() {
         <View style={styles.result}>
           <Text style={styles.resultTitle}>Código detectado:</Text>
           <Text style={styles.barcode}>{barcode}</Text>
+          <Text style={{ fontSize: 18, fontWeight: 'bold' }}>
+              {mensaje}
+            </Text>
+            {mensaje.includes('no encontrado') && (
+              <Pressable style={styles.button} onPress={irARegistrar}>
+                <Text style={styles.buttonText}>Registrar producto</Text>
+              </Pressable>
+            )}
 
+            {producto && (
+              <Text style={{ fontSize: 16 }}>
+                Descripción: {producto.descripcion}
+              </Text>
+            )}
           <Pressable
             style={styles.button}
-            onPress={() => setBarcode(null)}
+            onPress={() => {
+              setBarcode(null);
+              setProducto(null);
+              setMensaje('');
+            }}
           >
             <Text style={styles.buttonText}>Escanear otro producto</Text>
           </Pressable>
