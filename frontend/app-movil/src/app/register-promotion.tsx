@@ -1,5 +1,4 @@
-
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   View,
   Text,
@@ -9,10 +8,41 @@ import {
   Pressable,
   StatusBar,
   Alert,
+  Platform,
+  ActivityIndicator,
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const ORANGE = '#E87522';
+const STORAGE_KEY = '@sucursal_seleccionada';
+
+const API_URL =
+  Platform.OS === 'web'
+    ? 'http://localhost:3000'
+    : 'http://192.168.1.61:3000';
+
+type SucursalSeleccionada = {
+  id_sucursal: number | string;
+  nombre: string;
+  domicilio?: string;
+  telefono?: string;
+  horario?: string;
+};
+
+function notificar(titulo: string, mensaje: string, alAceptar?: () => void) {
+  if (Platform.OS === 'web') {
+    window.alert(`${titulo}: ${mensaje}`);
+    if (alAceptar) alAceptar();
+    return;
+  }
+
+  Alert.alert(
+    titulo,
+    mensaje,
+    alAceptar ? [{ text: 'Aceptar', onPress: alAceptar }] : [{ text: 'Aceptar' }]
+  );
+}
 
 export default function RegisterPromotionScreen() {
   const router = useRouter();
@@ -22,8 +52,35 @@ export default function RegisterPromotionScreen() {
     descripcion: string;
   }>();
 
+  const [sucursal, setSucursal] = useState<SucursalSeleccionada | null>(null);
+  const [cargandoSucursal, setCargandoSucursal] = useState(true);
   const [cantidad, setCantidad] = useState('6');
   const [precioTotal, setPrecioTotal] = useState('6000');
+  const [guardando, setGuardando] = useState(false);
+
+  const cargarSucursalGuardada = useCallback(async () => {
+    try {
+      setCargandoSucursal(true);
+      const raw = await AsyncStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        setSucursal(null);
+        return;
+      }
+      const parsed: SucursalSeleccionada = JSON.parse(raw);
+      setSucursal(parsed);
+    } catch (error) {
+      console.error('Error al leer sucursal seleccionada:', error);
+      setSucursal(null);
+    } finally {
+      setCargandoSucursal(false);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      cargarSucursalGuardada();
+    }, [cargarSucursalGuardada])
+  );
 
   const cantidadNumero = Number(cantidad.replace(',', '.'));
   const precioNumero = Number(precioTotal.replace(',', '.'));
@@ -42,7 +99,20 @@ export default function RegisterPromotionScreen() {
       maximumFractionDigits: 2,
     });
 
-  const guardarPromocion = () => {
+  const guardarPromocion = async () => {
+    if (!codigo?.trim()) {
+      notificar('Producto faltante', 'No se recibió el código del producto.');
+      return;
+    }
+
+    if (!sucursal?.id_sucursal) {
+      notificar(
+        'Sucursal requerida',
+        'Seleccioná primero una sucursal en la pantalla de inicio.'
+      );
+      return;
+    }
+
     if (
       !cantidad.trim() ||
       !precioTotal.trim() ||
@@ -51,17 +121,49 @@ export default function RegisterPromotionScreen() {
       cantidadNumero <= 0 ||
       precioNumero <= 0
     ) {
-      Alert.alert(
+      notificar(
         'Datos incorrectos',
         'Ingresá una cantidad y un precio total válidos.'
       );
       return;
     }
 
-    Alert.alert(
-      'Datos correctos',
-      'La pantalla está lista. Próximamente conectaremos el guardado con SQL Server.'
-    );
+    const payload = {
+      id_producto: codigo.trim(),
+      id_sucursal: sucursal.id_sucursal,
+      cantidad: cantidadNumero,
+      precio_total: precioNumero,
+      precio_unitario: Number(precioUnitario.toFixed(4)),
+    };
+
+    try {
+      setGuardando(true);
+
+      // Ajustá la ruta si tu endpoint en server.ts se llama distinto (ej. /precios o /promociones)
+      const respuesta = await fetch(`${API_URL}/promociones`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const datos = await respuesta.json().catch(() => ({}));
+
+      if (!respuesta.ok) {
+        throw new Error(datos.mensaje || 'No se pudo guardar el precio.');
+      }
+
+      notificar(
+        'Precio guardado',
+        `Se guardó el precio en ${sucursal.nombre} ($${formatoPrecio(precioUnitario)} c/u).`,
+        () => router.back()
+      );
+    } catch (error) {
+      const mensajeError =
+        error instanceof Error ? error.message : 'Error al guardar el precio.';
+      notificar('Error', mensajeError);
+    } finally {
+      setGuardando(false);
+    }
   };
 
   return (
@@ -105,16 +207,38 @@ export default function RegisterPromotionScreen() {
         <View style={styles.infoCard}>
           <Text style={styles.cardLabel}>SUCURSAL</Text>
 
-          <View style={styles.branchRow}>
-            <Text style={styles.branchIcon}>🏪</Text>
-            <Text style={styles.branchName}>
-              Pendiente de selección
-            </Text>
-          </View>
-
-          <Text style={styles.secondaryText}>
-            Próximamente podrás seleccionar la sucursal.
-          </Text>
+          {cargandoSucursal ? (
+            <View style={styles.branchLoadingRow}>
+              <ActivityIndicator size="small" color={ORANGE} />
+              <Text style={styles.secondaryText}>Cargando sucursal...</Text>
+            </View>
+          ) : sucursal ? (
+            <>
+              <View style={styles.branchRow}>
+                <Text style={styles.branchIcon}>🏪</Text>
+                <Text style={styles.branchName}>{sucursal.nombre}</Text>
+              </View>
+              {sucursal.domicilio ? (
+                <Text style={styles.secondaryText}>{sucursal.domicilio}</Text>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <View style={styles.branchRow}>
+                <Text style={styles.branchIcon}>⚠️</Text>
+                <Text style={styles.branchName}>Sin sucursal seleccionada</Text>
+              </View>
+              <Text style={styles.secondaryText}>
+                Elegí una sucursal desde la pantalla de inicio antes de guardar.
+              </Text>
+              <Pressable
+                style={styles.selectBranchLink}
+                onPress={() => router.replace('/')}
+              >
+                <Text style={styles.selectBranchLinkText}>Ir al inicio</Text>
+              </Pressable>
+            </>
+          )}
         </View>
 
         <View style={styles.formCard}>
@@ -129,6 +253,7 @@ export default function RegisterPromotionScreen() {
             keyboardType="decimal-pad"
             placeholder="Ej. 6"
             placeholderTextColor="#A99B91"
+            editable={!guardando}
           />
 
           <Text style={styles.label}>Precio total ($)</Text>
@@ -140,6 +265,7 @@ export default function RegisterPromotionScreen() {
             keyboardType="decimal-pad"
             placeholder="Ej. 6000"
             placeholderTextColor="#A99B91"
+            editable={!guardando}
           />
 
           <View style={styles.resultCard}>
@@ -158,11 +284,15 @@ export default function RegisterPromotionScreen() {
         </View>
 
         <Pressable
-          style={styles.saveButton}
+          style={[
+            styles.saveButton,
+            (guardando || !sucursal) && styles.saveButtonDisabled,
+          ]}
           onPress={guardarPromocion}
+          disabled={guardando || !sucursal}
         >
           <Text style={styles.saveButtonText}>
-            Guardar precio
+            {guardando ? 'Guardando...' : 'Guardar precio'}
           </Text>
         </Pressable>
 
@@ -247,6 +377,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 6,
   },
+  branchLoadingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   branchRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -259,6 +394,19 @@ const styles = StyleSheet.create({
     color: '#29221D',
     fontWeight: 'bold',
     fontSize: 16,
+  },
+  selectBranchLink: {
+    marginTop: 10,
+    alignSelf: 'flex-start',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    backgroundColor: '#FFF0E5',
+  },
+  selectBranchLinkText: {
+    color: ORANGE,
+    fontWeight: 'bold',
+    fontSize: 13,
   },
   formCard: {
     backgroundColor: '#FFFFFF',
@@ -318,6 +466,9 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     alignItems: 'center',
     marginTop: 20,
+  },
+  saveButtonDisabled: {
+    opacity: 0.55,
   },
   saveButtonText: {
     color: '#FFFFFF',

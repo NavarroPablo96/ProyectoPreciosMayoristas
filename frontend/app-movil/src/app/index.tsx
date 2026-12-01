@@ -216,7 +216,11 @@ export default function HomeScreen() {
         </TouchableOpacity>
 
         {/* BUSCAR MANUALMENTE */}
-        <View style={[styles.actionCard, styles.disabledCard]}>
+        {/* BUSCAR MANUALMENTE */}
+        <TouchableOpacity
+          style={styles.actionCard}
+          onPress={() => router.push('/search-product')}
+        >
           <View style={styles.actionIcon}>
             <Text style={styles.iconText}>⌕</Text>
           </View>
@@ -227,12 +231,12 @@ export default function HomeScreen() {
             </Text>
 
             <Text style={styles.actionDescription}>
-              Próximamente: búsqueda por nombre o código.
+              Buscá por descripción o código de barras.
             </Text>
           </View>
 
           <Text style={styles.arrow}>›</Text>
-        </View>
+        </TouchableOpacity>
 
         {/* INFORMACIÓN */}
         <View style={styles.infoCard}>

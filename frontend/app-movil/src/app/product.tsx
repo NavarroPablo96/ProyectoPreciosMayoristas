@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
@@ -10,9 +9,16 @@ import {
   ActivityIndicator,
   ScrollView,
   StatusBar,
+  Alert,
+  Platform,
+  Modal,
+  TextInput,
 } from 'react-native';
 
-const API_URL = 'http://192.168.1.61:3000';
+const API_URL =
+  Platform.OS === 'web'
+    ? 'http://localhost:3000'
+    : 'http://192.168.1.61:3000';
 const ORANGE = '#E87522';
 
 export default function ProductScreen() {
@@ -21,13 +27,14 @@ export default function ProductScreen() {
 
   const [producto, setProducto] = useState<any>(null);
   const [cargando, setCargando] = useState(true);
+  const [eliminando, setEliminando] = useState(false);
+  const [modalEliminarVisible, setModalEliminarVisible] = useState(false);
+  const [contrasenaEliminar, setContrasenaEliminar] = useState('');
 
   useEffect(() => {
     const consultarProducto = async () => {
       try {
-        const respuesta = await fetch(
-          `${API_URL}/productos/${codigo}`
-        );
+        const respuesta = await fetch(`${API_URL}/productos/${codigo}`);
 
         if (!respuesta.ok) {
           throw new Error('No se pudo consultar el producto');
@@ -45,14 +52,78 @@ export default function ProductScreen() {
     consultarProducto();
   }, [codigo]);
 
+  const mostrarMensaje = (titulo: string, mensaje: string, alAceptar?: () => void) => {
+    if (Platform.OS === 'web') {
+      window.alert(`${titulo}: ${mensaje}`);
+      if (alAceptar) alAceptar();
+      return;
+    }
+
+    Alert.alert(
+      titulo,
+      mensaje,
+      alAceptar ? [{ text: 'Aceptar', onPress: alAceptar }] : [{ text: 'Aceptar' }]
+    );
+  };
+
+  const abrirModalEliminar = () => {
+    setContrasenaEliminar('');
+    setModalEliminarVisible(true);
+  };
+
+  const confirmarYEliminarProducto = async () => {
+    if (!contrasenaEliminar.trim()) {
+      mostrarMensaje(
+        'Contraseña requerida',
+        'Ingresá la contraseña para eliminar el producto.'
+      );
+      return;
+    }
+
+    try {
+      setEliminando(true);
+
+      const respuesta = await fetch(`${API_URL}/productos/${codigo}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-password': contrasenaEliminar,
+        },
+        body: JSON.stringify({ contrasena: contrasenaEliminar }),
+      });
+
+      const datos = await respuesta.json().catch(() => ({}));
+
+      if (!respuesta.ok) {
+        throw new Error(datos.mensaje || 'No se pudo eliminar el producto.');
+      }
+
+      setModalEliminarVisible(false);
+      setContrasenaEliminar('');
+
+      mostrarMensaje(
+        'Eliminado',
+        datos.mensaje || 'Producto eliminado correctamente.',
+        () => router.back()
+      );
+    } catch (error) {
+      const mensajeError =
+        error instanceof Error
+          ? error.message
+          : 'Error al eliminar el producto.';
+
+      mostrarMensaje('Error', mensajeError);
+    } finally {
+      setEliminando(false);
+    }
+  };
+
   if (cargando) {
     return (
       <View style={styles.loadingContainer}>
         <StatusBar barStyle="dark-content" />
         <ActivityIndicator size="large" color={ORANGE} />
-        <Text style={styles.loadingText}>
-          Cargando producto...
-        </Text>
+        <Text style={styles.loadingText}>Cargando producto...</Text>
       </View>
     );
   }
@@ -64,21 +135,14 @@ export default function ProductScreen() {
 
         <Text style={styles.errorIcon}>📦</Text>
 
-        <Text style={styles.errorTitle}>
-          No se pudo cargar el producto
-        </Text>
+        <Text style={styles.errorTitle}>No se pudo cargar el producto</Text>
 
         <Text style={styles.errorDescription}>
           Verificá tu conexión e intentá nuevamente.
         </Text>
 
-        <Pressable
-          style={styles.backButton}
-          onPress={() => router.back()}
-        >
-          <Text style={styles.backButtonText}>
-            Volver
-          </Text>
+        <Pressable style={styles.backButton} onPress={() => router.back()}>
+          <Text style={styles.backButtonText}>Volver</Text>
         </Pressable>
       </View>
     );
@@ -86,9 +150,7 @@ export default function ProductScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar
-        barStyle="dark-content"
-      />
+      <StatusBar barStyle="dark-content" />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -100,44 +162,35 @@ export default function ProductScreen() {
             <Text style={styles.backText}>‹ Volver</Text>
           </Pressable>
 
-          <Text style={styles.headerTitle}>
-            Detalle del producto
-          </Text>
+          <Text style={styles.headerTitle}>Detalle del producto</Text>
 
           <View style={{ width: 50 }} />
         </View>
 
         {/* FICHA DEL PRODUCTO */}
         <View style={styles.productCard}>
-
           {producto.url_imagen ? (
             <Image
               source={{
-                uri: `${API_URL}${producto.url_imagen}`,
+                uri: producto.url_imagen.startsWith('http')
+                  ? producto.url_imagen
+                  : `${API_URL}${producto.url_imagen}`,
               }}
               style={styles.productImage}
             />
           ) : (
             <View style={styles.imagePlaceholder}>
               <Text style={styles.placeholderIcon}>📦</Text>
-              <Text style={styles.placeholderText}>
-                Sin fotografía
-              </Text>
+              <Text style={styles.placeholderText}>Sin fotografía</Text>
             </View>
           )}
 
-          <Text style={styles.productName}>
-            {producto.descripcion}
-          </Text>
+          <Text style={styles.productName}>{producto.descripcion}</Text>
 
           <View style={styles.barcodeContainer}>
-            <Text style={styles.barcodeLabel}>
-              CÓDIGO DE BARRAS
-            </Text>
+            <Text style={styles.barcodeLabel}>CÓDIGO DE BARRAS</Text>
 
-            <Text style={styles.barcode}>
-              {producto.id_producto}
-            </Text>
+            <Text style={styles.barcode}>{producto.id_producto}</Text>
           </View>
 
           {/* EDITAR PRODUCTO */}
@@ -150,8 +203,20 @@ export default function ProductScreen() {
               })
             }
           >
-            <Text style={styles.editButtonText}>
-              ✎ Editar producto
+            <Text style={styles.editButtonText}>✎ Editar producto</Text>
+          </Pressable>
+
+          {/* ELIMINAR PRODUCTO */}
+          <Pressable
+            style={[
+              styles.deleteButton,
+              eliminando && styles.deleteButtonDisabled,
+            ]}
+            onPress={abrirModalEliminar}
+            disabled={eliminando}
+          >
+            <Text style={styles.deleteButtonText}>
+              {eliminando ? 'Eliminando...' : '🗑 Eliminar producto'}
             </Text>
           </Pressable>
         </View>
@@ -171,25 +236,77 @@ export default function ProductScreen() {
         >
           <Text style={styles.addPriceIcon}>＋</Text>
 
-          <Text style={styles.addPriceText}>
-            Cargar precio
-          </Text>
+          <Text style={styles.addPriceText}>Cargar precio</Text>
         </Pressable>
 
         {/* INFORMACIÓN */}
         <View style={styles.infoCard}>
-          <Text style={styles.infoTitle}>
-            💡 Compará antes de comprar
-          </Text>
+          <Text style={styles.infoTitle}>💡 Compará antes de comprar</Text>
 
           <Text style={styles.infoDescription}>
-            Consultá los precios por unidad y descubrí
-            dónde te conviene comprar.
+            Consultá los precios por unidad y descubrí dónde te conviene comprar.
           </Text>
         </View>
 
         <View style={{ height: 25 }} />
       </ScrollView>
+
+      {/* MODAL DE CONFIRMACIÓN Y CONTRASEÑA */}
+      <Modal
+        visible={modalEliminarVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+            if (!eliminando) {
+              setModalEliminarVisible(false);
+            }
+          }}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>Eliminar producto</Text>
+
+            <Text style={styles.modalWarning}>
+              ¿Estás seguro de que deseás eliminar "{producto.descripcion}" (
+              {producto.id_producto})? Esta acción no se puede deshacer.
+            </Text>
+
+            <TextInput
+              style={styles.passwordInput}
+              placeholder="Contraseña de administrador"
+              placeholderTextColor="#A99B91"
+              secureTextEntry
+              value={contrasenaEliminar}
+              onChangeText={setContrasenaEliminar}
+              editable={!eliminando}
+              autoCapitalize="none"
+            />
+
+            <View style={styles.modalActions}>
+              <Pressable
+                style={styles.modalCancelBtn}
+                onPress={() => setModalEliminarVisible(false)}
+                disabled={eliminando}
+              >
+                <Text style={styles.modalCancelText}>Cancelar</Text>
+              </Pressable>
+
+              <Pressable
+                style={[
+                  styles.modalConfirmBtn,
+                  eliminando && styles.deleteButtonDisabled,
+                ]}
+                onPress={confirmarYEliminarProducto}
+                disabled={eliminando}
+              >
+                <Text style={styles.modalConfirmText}>
+                  {eliminando ? 'Borrando...' : 'Confirmar'}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -301,6 +418,94 @@ const styles = StyleSheet.create({
     color: ORANGE,
     fontWeight: 'bold',
     fontSize: 14,
+  },
+
+  deleteButton: {
+    marginTop: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    backgroundColor: '#FEE2E2',
+    borderWidth: 1,
+    borderColor: '#DC2626',
+  },
+
+  deleteButtonDisabled: {
+    opacity: 0.6,
+  },
+
+  deleteButtonText: {
+    color: '#DC2626',
+    fontWeight: 'bold',
+    fontSize: 14,
+  },
+
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    padding: 20,
+  },
+
+  modalCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 20,
+  },
+
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#DC2626',
+    marginBottom: 10,
+  },
+
+  modalWarning: {
+    fontSize: 14,
+    color: '#29221D',
+    lineHeight: 20,
+    marginBottom: 14,
+  },
+
+  passwordInput: {
+    borderWidth: 1,
+    borderColor: '#D6C7BC',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
+    fontSize: 15,
+    color: '#29221D',
+    marginBottom: 16,
+  },
+
+  modalActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 10,
+  },
+
+  modalCancelBtn: {
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    backgroundColor: '#F3ECE6',
+  },
+
+  modalCancelText: {
+    color: '#29221D',
+    fontWeight: '600',
+  },
+
+  modalConfirmBtn: {
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    backgroundColor: '#DC2626',
+  },
+
+  modalConfirmText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
   },
 
   addPriceButton: {

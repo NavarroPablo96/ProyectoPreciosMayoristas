@@ -36,18 +36,29 @@ export async function obtenerProductos() {
 
 export async function crearProducto(
     id_producto: string,
-    descripcion: string
+    descripcion: string,
+    url_imagen?: string
 ) {
     try {
         await sql.query`
-            INSERT INTO PRODUCTO (id_producto, descripcion)
-            VALUES (${id_producto}, ${descripcion})
+            INSERT INTO PRODUCTO (id_producto, descripcion, url_imagen)
+            VALUES (${id_producto}, ${descripcion}, ${url_imagen ?? null})
         `;
 
         return { mensaje: "Producto creado correctamente" };
 
     } catch (error) {
         console.error("Error al crear producto:", error);
+
+        const errorSQL = error as {
+            number?: number;
+            message?: string;
+        };
+
+        if (errorSQL.number === 2627 || errorSQL.number === 2601) {
+            throw new Error("Ya existe un producto con ese código de barras.");
+        }
+
         throw error;
     }
 }
@@ -180,6 +191,161 @@ export async function crearSucursal(
             }
 
             throw new Error("Ya existe una sucursal con esos datos.");
+        }
+
+        throw error;
+    }
+}
+
+
+// CONSULTA PRODUCTOS busca por termino string
+export async function buscarProductos(termino: string) {
+    try {
+        const patron = `%${termino.trim()}%`;
+        const resultado = await sql.query`
+            SELECT TOP 30
+                id_producto,
+                descripcion,
+                url_imagen
+            FROM PRODUCTO
+            WHERE descripcion LIKE ${patron}
+               OR id_producto LIKE ${patron}
+            ORDER BY descripcion
+        `;
+
+        return resultado.recordset;
+    } catch (error) {
+        console.error("Error al buscar productos:", error);
+        throw error;
+    }
+}
+
+export async function eliminarProducto(codigo: string) {
+    try {
+        const resultado = await sql.query`
+            DELETE FROM PRODUCTO
+            WHERE id_producto = ${codigo}
+        `;
+
+        if (resultado.rowsAffected[0] === 0) {
+            throw new Error("Producto no encontrado");
+        }
+
+        return {
+            mensaje: "Producto eliminado correctamente"
+        };
+    } catch (error) {
+        console.error("Error al eliminar producto:", error);
+
+        const errorSQL = error as {
+            number?: number;
+            message?: string;
+        };
+
+        if (errorSQL.number === 547) {
+            throw new Error(
+                "No se puede eliminar el producto porque tiene precios o registros asociados."
+            );
+        }
+
+        throw error;
+    }
+}
+
+export async function crearPromocion(
+    id_sucursal: number,
+    id_producto: string,
+    cantidad: number,
+    precio_total: number
+) {
+    const pool = await sql.connect(config);
+    const transaction = new sql.Transaction(pool);
+
+    try {
+        await transaction.begin();
+
+        // 1. Asegurar relación N:M en VENDE
+        const reqVende = new sql.Request(transaction);
+        reqVende.input("id_sucursal", sql.Int, id_sucursal);
+        reqVende.input("id_producto", sql.VarChar(20), id_producto);
+
+        await reqVende.query(`
+            IF NOT EXISTS (
+                SELECT 1
+                FROM VENDE
+                WHERE id_sucursal = @id_sucursal
+                  AND id_producto = @id_producto
+            )
+            BEGIN
+                INSERT INTO VENDE (id_sucursal, id_producto)
+                VALUES (@id_sucursal, @id_producto);
+            END
+        `);
+
+        // 2. Calcular siguiente nro_promocion y registrar en PROMOCION
+        const reqPromo = new sql.Request(transaction);
+        reqPromo.input("id_sucursal", sql.Int, id_sucursal);
+        reqPromo.input("id_producto", sql.VarChar(20), id_producto);
+        reqPromo.input("cantidad", sql.Decimal(10, 3), cantidad);
+        reqPromo.input("precio_total", sql.Decimal(12, 2), precio_total);
+
+        const resultado = await reqPromo.query(`
+            DECLARE @siguiente_nro INT;
+
+            SELECT @siguiente_nro = ISNULL(MAX(nro_promocion), 0) + 1
+            FROM PROMOCION WITH (UPDLOCK, HOLDLOCK)
+            WHERE id_sucursal = @id_sucursal
+              AND id_producto = @id_producto;
+
+            INSERT INTO PROMOCION (
+                id_sucursal,
+                id_producto,
+                nro_promocion,
+                cantidad,
+                precio_total
+            )
+            VALUES (
+                @id_sucursal,
+                @id_producto,
+                @siguiente_nro,
+                @cantidad,
+                @precio_total
+            );
+
+            SELECT
+                id_sucursal,
+                id_producto,
+                nro_promocion,
+                cantidad,
+                precio_total,
+                precio_unitario,
+                fecha_alta
+            FROM PROMOCION
+            WHERE id_sucursal = @id_sucursal
+              AND id_producto = @id_producto
+              AND nro_promocion = @siguiente_nro;
+        `);
+
+        await transaction.commit();
+
+        return {
+            mensaje: "Precio guardado correctamente",
+            promocion: resultado.recordset[0]
+        };
+    } catch (error) {
+        try {
+            await transaction.rollback();
+        } catch {
+            // Ignorar error de rollback si ya falló la transacción
+        }
+
+        console.error("Error al crear promoción:", error);
+
+        const errorSQL = error as { number?: number };
+        if (errorSQL.number === 547) {
+            throw new Error(
+                "La sucursal o el producto no existen en la base de datos."
+            );
         }
 
         throw error;

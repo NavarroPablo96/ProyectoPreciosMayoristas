@@ -1,18 +1,19 @@
-
 import express from "express";
 import multer from "multer";
 import path from "path";
 import cors from "cors";
 
-
 import {
     conectarDB,
     obtenerProductos,
+    buscarProductos,
     crearProducto,
     obtenerProductoPorCodigo,
     actualizarProducto,
+    eliminarProducto,
     obtenerSucursales,
-    crearSucursal
+    crearSucursal,
+    crearPromocion
 } from "./config/database";
 
 const app = express();
@@ -44,7 +45,7 @@ const upload = multer({
     }
 });
 
-// Middleware// Middleware
+// Middleware
 app.use(cors({
     origin: [
         "http://localhost:8081",
@@ -60,8 +61,17 @@ app.use(
 );
 
 // Obtener todos los productos
+// Obtener todos los productos o buscar por descripción / código
 app.get("/productos", async (req, res) => {
     try {
+        const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
+
+        if (q) {
+            const resultados = await buscarProductos(q);
+            res.json(resultados);
+            return;
+        }
+
         const productos = await obtenerProductos();
         res.json(productos);
     } catch (error) {
@@ -94,22 +104,41 @@ app.get("/productos/:codigo", async (req, res) => {
 });
 
 // Crear producto nuevo
-app.post("/productos", async (req, res) => {
+// Crear producto nuevo
+app.post("/productos", upload.single("imagen"), async (req, res) => {
     try {
         const { id_producto, descripcion } = req.body;
 
-        if (!id_producto || !descripcion) {
+        if (!id_producto || !descripcion || !String(descripcion).trim()) {
             res.status(400).json({
                 mensaje: "El código y la descripción son obligatorios"
             });
             return;
         }
 
-        const resultado = await crearProducto(id_producto, descripcion);
+        const url_imagen = req.file
+            ? `/uploads/${req.file.filename}`
+            : undefined;
+
+        const resultado = await crearProducto(
+            String(id_producto).trim(),
+            String(descripcion).trim(),
+            url_imagen
+        );
 
         res.status(201).json(resultado);
     } catch (error) {
         console.error("Error al crear producto:", error);
+
+        const mensaje = error instanceof Error
+            ? error.message
+            : "Error al crear el producto";
+
+        if (mensaje === "Ya existe un producto con ese código de barras.") {
+            res.status(409).json({ mensaje });
+            return;
+        }
+
         res.status(500).json({
             mensaje: "Error al crear el producto"
         });
@@ -234,4 +263,114 @@ app.post("/sucursales", async (req, res) => {
         });
     }
     
+});
+
+
+// Eliminar producto existente (protegido por contraseña)
+app.delete("/productos/:codigo", async (req, res) => {
+    try {
+        const claveEsperada = process.env.ADMIN_DELETE_PASSWORD;
+        const claveEnviada =
+            (typeof req.body?.contrasena === "string" && req.body.contrasena) ||
+            (typeof req.body?.password === "string" && req.body.password) ||
+            (typeof req.headers["x-admin-password"] === "string" &&
+                req.headers["x-admin-password"]) ||
+            "";
+
+        if (!claveEsperada) {
+            res.status(500).json({
+                mensaje: "No está configurada la contraseña de eliminación en el servidor."
+            });
+            return;
+        }
+
+        if (!claveEnviada || claveEnviada !== claveEsperada) {
+            res.status(401).json({
+                mensaje: "Contraseña incorrecta. No se eliminó el producto."
+            });
+            return;
+        }
+
+        const codigo = String(req.params.codigo);
+        const resultado = await eliminarProducto(codigo);
+        res.json(resultado);
+    } catch (error) {
+        console.error("Error al eliminar producto:", error);
+
+        const mensaje =
+            error instanceof Error
+                ? error.message
+                : "Error al eliminar el producto";
+
+        if (mensaje === "Producto no encontrado") {
+            res.status(404).json({ mensaje });
+            return;
+        }
+
+        if (
+            mensaje ===
+            "No se puede eliminar el producto porque tiene precios o registros asociados."
+        ) {
+            res.status(409).json({ mensaje });
+            return;
+        }
+
+        res.status(500).json({
+            mensaje: "Error al eliminar el producto"
+        });
+    }
+});
+
+// Registrar precio / promoción para un producto en una sucursal
+app.post("/promociones", async (req, res) => {
+    try {
+        const idSucursalNum = Number(req.body?.id_sucursal);
+        const idProductoStr =
+            typeof req.body?.id_producto === "string"
+                ? req.body.id_producto.trim()
+                : "";
+        const cantidadNum = Number(req.body?.cantidad);
+        const precioTotalNum = Number(req.body?.precio_total);
+
+        if (
+            !Number.isInteger(idSucursalNum) ||
+            idSucursalNum <= 0 ||
+            !idProductoStr ||
+            !Number.isFinite(cantidadNum) ||
+            cantidadNum <= 0 ||
+            !Number.isFinite(precioTotalNum) ||
+            precioTotalNum < 0
+        ) {
+            res.status(400).json({
+                mensaje:
+                    "Datos inválidos. Verificá sucursal, producto, cantidad y precio total."
+            });
+            return;
+        }
+
+        const resultado = await crearPromocion(
+            idSucursalNum,
+            idProductoStr,
+            cantidadNum,
+            precioTotalNum
+        );
+
+        res.status(201).json(resultado);
+    } catch (error) {
+        console.error("Error al guardar promoción:", error);
+
+        const mensaje =
+            error instanceof Error
+                ? error.message
+                : "Error al guardar el precio";
+
+        if (mensaje === "La sucursal o el producto no existen en la base de datos.") {
+            res.status(404).json({ mensaje });
+            return;
+        }
+
+        res.status(500).json({
+            mensaje: "Error al guardar el precio"
+        });
+    }
 });
