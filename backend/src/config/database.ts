@@ -1,16 +1,18 @@
 import sql from "mssql";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 const config: sql.config = {
-    user: "sa",
-    password: "Pablo171045",
-    server: "localhost",
-    database: "ComparadorMayoristas",
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    server: process.env.DB_SERVER || "localhost",
+    database: process.env.DB_DATABASE,
     options: {
         encrypt: true,
         trustServerCertificate: true
     }
 };
-
 export async function conectarDB() {
     try {
         await sql.connect(config);
@@ -101,6 +103,85 @@ export async function actualizarProducto(
 
     } catch (error) {
         console.error("Error al actualizar producto:", error);
+        throw error;
+    }
+}
+
+
+// OBTENER TODAS LAS SUCURSALES
+export async function obtenerSucursales() {
+    try {
+        const resultado = await sql.query(`
+            SELECT *
+            FROM SUCURSAL
+            ORDER BY nombre
+        `);
+
+        return resultado.recordset;
+
+    } catch (error) {
+        console.error("Error al consultar sucursales:", error);
+        throw error;
+    }
+}
+
+
+// CREAR UNA NUEVA SUCURSAL
+export async function crearSucursal(
+    nombre: string,
+    domicilio: string,
+    telefono: string,
+    horario: string,
+    latitud?: number,
+    longitud?: number
+) {
+    try {
+        const resultado = await sql.query`
+            INSERT INTO SUCURSAL (
+                nombre,
+                domicilio,
+                telefono,
+                horario,
+                latitud,
+                longitud
+            )
+            VALUES (
+                ${nombre},
+                ${domicilio},
+                ${telefono},
+                ${horario},
+                ${latitud ?? null},
+                ${longitud ?? null}
+            );
+
+            SELECT SCOPE_IDENTITY() AS id_sucursal;
+        `;
+
+        return {
+            mensaje: "Sucursal creada correctamente",
+            id_sucursal: resultado.recordset[0].id_sucursal
+        };
+
+    } catch (error) {
+        console.error("Error al crear sucursal:", error);
+
+        const errorSQL = error as {
+            number?: number;
+            message?: string;
+        };
+
+        if (errorSQL.number === 2627 || errorSQL.number === 2601) {
+            if (errorSQL.message?.includes("UQ_SUCURSAL_NOMBRE")) {
+                throw new Error("Ya existe una sucursal con ese nombre.");
+            }
+
+            if (errorSQL.message?.includes("UQ_SUCURSAL_DOMICILIO")) {
+                throw new Error("Ya existe una sucursal en ese domicilio.");
+            }
+
+            throw new Error("Ya existe una sucursal con esos datos.");
+        }
+
         throw error;
     }
 }

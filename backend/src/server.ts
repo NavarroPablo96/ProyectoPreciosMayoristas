@@ -2,13 +2,17 @@
 import express from "express";
 import multer from "multer";
 import path from "path";
+import cors from "cors";
+
 
 import {
     conectarDB,
     obtenerProductos,
     crearProducto,
     obtenerProductoPorCodigo,
-    actualizarProducto
+    actualizarProducto,
+    obtenerSucursales,
+    crearSucursal
 } from "./config/database";
 
 const app = express();
@@ -40,7 +44,14 @@ const upload = multer({
     }
 });
 
-// Middleware
+// Middleware// Middleware
+app.use(cors({
+    origin: [
+        "http://localhost:8081",
+        "http://127.0.0.1:8081"
+    ]
+}));
+
 app.use(express.json());
 
 app.use(
@@ -156,4 +167,71 @@ app.get("/", (req, res) => {
 app.listen(PORT, async () => {
     console.log(`Servidor iniciado en http://localhost:${PORT}`);
     await conectarDB();
+});
+
+
+// Obtener todas las sucursales
+app.get("/sucursales", async (req, res) => {
+    try {
+        const sucursales = await obtenerSucursales();
+        res.json(sucursales);
+    } catch (error) {
+        console.error("Error al obtener sucursales:", error);
+        res.status(500).json({
+            mensaje: "Error al obtener sucursales"
+        });
+    }
+});
+
+// Crear una nueva sucursal
+app.post("/sucursales", async (req, res) => {
+    try {
+        const {
+            nombre,
+            domicilio,
+            telefono,
+            horario,
+            latitud,
+            longitud
+        } = req.body;
+
+        if (!nombre?.trim() || !domicilio?.trim()) {
+            res.status(400).json({
+                mensaje: "El nombre y el domicilio son obligatorios"
+            });
+            return;
+        }
+
+        const resultado = await crearSucursal(
+            nombre.trim(),
+            domicilio.trim(),
+            telefono || "",
+            horario || "",
+            latitud,
+            longitud
+        );
+
+        res.status(201).json(resultado);
+
+    } catch (error) {
+        console.error("Error al crear sucursal:", error);
+
+        const mensaje = error instanceof Error
+            ? error.message
+            : "Error al crear la sucursal";
+
+        if (
+            mensaje === "Ya existe una sucursal con ese nombre." ||
+            mensaje === "Ya existe una sucursal en ese domicilio." ||
+            mensaje === "Ya existe una sucursal con esos datos."
+        ) {
+            res.status(409).json({ mensaje });
+            return;
+        }
+
+        res.status(500).json({
+            mensaje: "Error al crear la sucursal"
+        });
+    }
+    
 });

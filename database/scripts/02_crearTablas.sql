@@ -24,14 +24,24 @@ GO
 
 CREATE TABLE SUCURSAL (
     id_sucursal INT IDENTITY(1,1) PRIMARY KEY,
-    nombre NVARCHAR(100) NOT NULL,
-    domicilio NVARCHAR(200) NOT NULL,
+
+    nombre NVARCHAR(200) NOT NULL,
+    domicilio NVARCHAR(400) NOT NULL,
     telefono VARCHAR(30),
-    horario NVARCHAR(200),
+    horario NVARCHAR(400),
 
     latitud DECIMAL(9,6),
     longitud DECIMAL(9,6),
 
+    -- Evitar nombres duplicados
+    CONSTRAINT UQ_SUCURSAL_NOMBRE
+        UNIQUE (nombre),
+
+    -- Evitar domicilios duplicados
+    CONSTRAINT UQ_SUCURSAL_DOMICILIO
+        UNIQUE (domicilio),
+
+    -- Validar coordenadas geograficas
     CONSTRAINT CK_SUCURSAL_LATITUD
         CHECK (latitud IS NULL OR latitud BETWEEN -90 AND 90),
 
@@ -77,7 +87,6 @@ GO
 -- TABLA: PROMOCION
 -- Una relacion VENDE puede tener muchas promociones
 -- =============================================
-
 
 CREATE TABLE PROMOCION (
     id_sucursal INT NOT NULL,
