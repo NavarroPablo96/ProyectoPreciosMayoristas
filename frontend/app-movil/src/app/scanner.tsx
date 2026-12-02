@@ -14,6 +14,12 @@ import {
 
 const ORANGE = '#E87522';
 
+import { API_URL } from '../config/api';
+
+/*const API_URL = Platform.OS === 'web'
+  ? 'http://localhost:3000'
+  : 'http://192.168.1.61:3000';*/
+
 export default function ScannerScreen() {
   const router = useRouter();
 
@@ -38,7 +44,7 @@ export default function ScannerScreen() {
 
     try {
       const respuesta = await fetch(
-        `http://192.168.1.61:3000/productos/${encodeURIComponent(codigoLimpio)}`
+        `${API_URL}/productos/${encodeURIComponent(codigoLimpio)}`
       );
 
       if (respuesta.status === 404) {

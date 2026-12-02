@@ -17,10 +17,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const ORANGE = '#E87522';
 const STORAGE_KEY = '@sucursal_seleccionada';
 
-const API_URL =
-  Platform.OS === 'web'
-    ? 'http://localhost:3000'
-    : 'http://192.168.1.61:3000';
+import { API_URL } from '../config/api';
+
+/*const API_URL = Platform.OS === 'web'
+  ? 'http://localhost:3000'
+  : 'http://192.168.1.61:3000';*/
 
 type SucursalSeleccionada = {
   id_sucursal: number | string;

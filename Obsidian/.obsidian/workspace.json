@@ -10,7 +10,7 @@
           {
             "id": "8a70fb36ee3c49b5",
             "type": "tabs",
-            "dimension": 24.254090471607313,
+            "dimension": 23.61275088547816,
             "children": [
               {
                 "id": "3601fc64392c6545",
@@ -67,14 +67,42 @@
                   "icon": "lucide-file",
                   "title": "Codigo de pantallas"
                 }
+              },
+              {
+                "id": "973a0b6058e557a1",
+                "type": "leaf",
+                "state": {
+                  "type": "markdown",
+                  "state": {
+                    "file": "Hoja de ruta actualizada.md",
+                    "mode": "source",
+                    "source": false
+                  },
+                  "icon": "lucide-file",
+                  "title": "Hoja de ruta actualizada"
+                }
+              },
+              {
+                "id": "e85849372612ed8b",
+                "type": "leaf",
+                "state": {
+                  "type": "markdown",
+                  "state": {
+                    "file": "consultas sql utiles.md",
+                    "mode": "source",
+                    "source": false
+                  },
+                  "icon": "lucide-file",
+                  "title": "consultas sql utiles"
+                }
               }
             ],
-            "currentTab": 3
+            "currentTab": 4
           },
           {
             "id": "88f7d0a9423acf3b",
             "type": "tabs",
-            "dimension": 75.74590952839269,
+            "dimension": 76.38724911452184,
             "children": [
               {
                 "id": "9623dce96513d8ab",
@@ -110,12 +138,12 @@
                 "state": {
                   "type": "markdown",
                   "state": {
-                    "file": "Documentacion/02 - Documentación técnica.md",
+                    "file": "EJECUCION Consolas.md",
                     "mode": "source",
                     "source": false
                   },
                   "icon": "lucide-file",
-                  "title": "02 - Documentación técnica"
+                  "title": "EJECUCION Consolas"
                 }
               },
               {
@@ -152,16 +180,16 @@
                 "state": {
                   "type": "markdown",
                   "state": {
-                    "file": "consultas sql utiles.md",
+                    "file": "Documentacion/05 - Contexto de continuidad.md",
                     "mode": "source",
                     "source": false
                   },
                   "icon": "lucide-file",
-                  "title": "consultas sql utiles"
+                  "title": "05 - Contexto de continuidad"
                 }
               }
             ],
-            "currentTab": 5
+            "currentTab": 2
           }
         ],
         "direction": "horizontal"
@@ -331,16 +359,17 @@
       "bases:Crear nueva base": false
     }
   },
-  "active": "97d3b7b58a44af9b",
+  "active": "35e63d14c1025383",
   "lastOpenFiles": [
+    "Documentacion/02 - Documentación técnica.md",
+    "EJECUCION Consolas.md",
+    "Documentacion/01 - Estado de desarrollo.md",
     "Hoja de ruta actualizada.md",
-    "consultas sql utiles.md",
     "Documentacion/05 - Contexto de continuidad.md",
+    "consultas sql utiles.md",
+    "Documentacion/00 - Contexto principal (raíz).md",
     "Documentacion/04 - Diseño e interfaces.md",
     "Documentacion/03 - Hoja de ruta.md",
-    "Documentacion/02 - Documentación técnica.md",
-    "Documentacion/01 - Estado de desarrollo.md",
-    "Documentacion/00 - Contexto principal (raíz).md",
     "Requerimientos/Codigo de pantallas.md",
     "COSAS_ABIERTAS/Cosas abiertas.md",
     "Requerimientos/Prompt contexto.md",

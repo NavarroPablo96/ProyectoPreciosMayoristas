@@ -13,8 +13,10 @@ import {
     eliminarProducto,
     obtenerSucursales,
     crearSucursal,
-    crearPromocion
+    crearPromocion,
+    obtenerPromocionesPorProducto
 } from "./config/database";
+
 
 const app = express();
 const PORT = 3000;
@@ -47,11 +49,24 @@ const upload = multer({
 
 // Middleware
 app.use(cors({
-    origin: [
-        "http://localhost:8081",
-        "http://127.0.0.1:8081"
-    ]
+    origin: (origin, callback) => {
+        const permitidos = [
+            "http://localhost:8081",
+            "http://127.0.0.1:8081"
+        ];
+        if (
+            !origin ||
+            permitidos.includes(origin) ||
+            /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/i.test(origin)
+        ) {
+            callback(null, true);
+        } else {
+            callback(new Error("Origen no permitido por CORS"));
+        }
+    }
 }));
+
+
 
 app.use(express.json());
 
@@ -371,6 +386,26 @@ app.post("/promociones", async (req, res) => {
 
         res.status(500).json({
             mensaje: "Error al guardar el precio"
+        });
+    }
+});
+
+
+
+// Obtener mejores precios de un producto
+app.get("/productos/:codigo/promociones", async (req, res) => {
+    try {
+        const codigo = String(req.params.codigo);
+
+        const promociones = await obtenerPromocionesPorProducto(codigo);
+
+        res.json(promociones);
+
+    } catch (error) {
+        console.error("Error al obtener mejores precios:", error);
+
+        res.status(500).json({
+            mensaje: "Error al obtener los mejores precios"
         });
     }
 });

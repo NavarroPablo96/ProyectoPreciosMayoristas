@@ -17,10 +17,14 @@ import { useRouter } from 'expo-router';
 
 const ORANGE = '#E87522';
 
-const API_URL = Platform.OS === 'web'
-  ? 'http://localhost:3000'
-  : 'http://192.168.1.61:3000';
+import { API_URL } from '../config/api';
 
+
+/*const API_URL = Platform.OS === 'web'
+  ? 'http://localhost:3000'
+  : 'http://192.168.1.61:3000';*/
+
+  
 const STORAGE_KEY = '@sucursal_seleccionada';
 
 type Sucursal = {
@@ -48,7 +52,12 @@ export default function HomeScreen() {
       setCargando(true);
       setError('');
 
-      const respuesta = await fetch(`${API_URL}/sucursales`);
+      const respuesta = await fetch(`${API_URL}/sucursales`, {
+        headers: {
+          'ngrok-skip-browser-warning': 'true',
+        },
+      });
+
 
       if (!respuesta.ok) {
         throw new Error('No se pudieron obtener las sucursales');

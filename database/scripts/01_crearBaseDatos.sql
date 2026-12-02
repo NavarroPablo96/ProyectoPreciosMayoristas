@@ -8,19 +8,20 @@
 USE master;
 GO
 
-IF NOT EXISTS (
-    SELECT name
-    FROM sys.databases
-    WHERE name = 'ComparadorMayoristas'
-)
+IF DB_ID('ComparadorMayoristas') IS NULL
 BEGIN
     CREATE DATABASE ComparadorMayoristas;
     PRINT 'Base de datos creada correctamente.';
-    USE ComparadorMayoristas;
 END
 ELSE
 BEGIN
     PRINT 'La base de datos ya existe.';
-    USE ComparadorMayoristas;
 END
+GO
+
+-- Cambiar al contexto de la base de datos
+USE ComparadorMayoristas;
+GO
+
+PRINT 'Base de datos seleccionada correctamente.';
 GO

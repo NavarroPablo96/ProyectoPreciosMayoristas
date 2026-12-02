@@ -15,10 +15,13 @@ import {
 
 const ORANGE = '#E87522';
 
-const API_URL =
+import { API_URL } from '../config/api';
+
+/*const API_URL =
   Platform.OS === 'web'
     ? 'http://localhost:3000'
     : 'http://192.168.1.61:3000';
+    */
 
 type ProductoResultado = {
   id_producto: string;

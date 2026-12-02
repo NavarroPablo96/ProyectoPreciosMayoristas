@@ -351,3 +351,35 @@ export async function crearPromocion(
         throw error;
     }
 }
+
+
+
+export async function obtenerPromocionesPorProducto(codigo: string) {
+    try {
+        const resultado = await sql.query`
+            SELECT
+                P.id_sucursal,
+                S.nombre AS nombre_sucursal,
+                S.domicilio,
+                P.id_producto,
+                P.nro_promocion,
+                P.cantidad,
+                P.precio_total,
+                P.precio_unitario,
+                P.fecha_alta
+            FROM PROMOCION P
+            INNER JOIN SUCURSAL S
+                ON P.id_sucursal = S.id_sucursal
+            WHERE P.id_producto = ${codigo}
+            ORDER BY
+                P.precio_unitario ASC,
+                P.fecha_alta DESC
+        `;
+
+        return resultado.recordset;
+
+    } catch (error) {
+        console.error("Error al consultar promociones:", error);
+        throw error;
+    }
+}

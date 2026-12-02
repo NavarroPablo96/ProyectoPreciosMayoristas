@@ -21,7 +21,12 @@ const GREEN = '#258653';
 const GREEN_BG = '#E1F3E8';
 const ERROR_RED = '#B91C1C';
 const ERROR_BG = '#FEE2E2';
-const API_URL = 'http://192.168.1.61:3000';
+
+import { API_URL } from '../config/api';
+
+/*const API_URL = Platform.OS === 'web'
+  ? 'http://localhost:3000'
+  : 'http://192.168.1.61:3000';*/
 
 export default function RegisterProductScreen() {
   const router = useRouter();

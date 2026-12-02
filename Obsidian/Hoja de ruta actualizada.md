@@ -1,19 +1,19 @@
 - 1) Buscar productos
-    - Búsqueda por descripción o EAN.
-    - Resultados con fotografía.
-    - Acceso al detalle.
-        Próximo paso
+    - ==Búsqueda por descripción o EAN==.
+    - ==Resultados con fotografía==.
+    - ==Acceso al detalle==.
+
 - 2) Completar alta de productos
     - El formulario de alta ya existe.
-    - Incorporar selección de imagen desde galería o cámara.
-    - Enviar imagen mediante Multer al backend.
-    - Guardar la imagen en `backend/uploads`.
-    - Registrar la ruta en SQL Server.
-    - Mostrar la fotografía al consultar el producto.
+    - ==Incorporar selección de imagen desde galería o cámara==.
+    - ==Enviar imagen mediante Multer al backend==.
+    - ==Guardar la imagen en `backend/uploads`==. SE GUARDA
+    - ==Registrar la ruta en SQL Server==. Se registra
+    - ==Mostrar la fotografía al consultar el producto==.
 - 3)Cargar precios
-    - Asociar precio, producto y sucursal.
-    - Registrar fecha.
-    - Consultar precios cargados.
+    - ==Asociar precio, producto y sucursal==.
+    - ==Registrar fecha==.
+    - ==Consultar precios cargados==.
 - 4) Comparar precios
     - Comparación entre sucursales.
     - Identificación del menor precio.

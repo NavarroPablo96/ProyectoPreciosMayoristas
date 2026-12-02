@@ -11,9 +11,11 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 
-const API_URL = Platform.OS === 'web'
+import { API_URL } from '../config/api';
+
+/*const API_URL = Platform.OS === 'web'
   ? 'http://localhost:3000'
-  : 'http://192.168.1.61:3000';
+  : 'http://192.168.1.61:3000';*/
 
 type TipoNotificacion = 'exito' | 'advertencia' | 'error';
 
