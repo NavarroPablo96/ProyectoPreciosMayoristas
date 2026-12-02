@@ -1,0 +1,363 @@
+{
+  "main": {
+    "id": "c74ebaba67485ab2",
+    "type": "split",
+    "children": [
+      {
+        "id": "df2b1e7c203645fe",
+        "type": "split",
+        "children": [
+          {
+            "id": "8a70fb36ee3c49b5",
+            "type": "tabs",
+            "dimension": 24.254090471607313,
+            "children": [
+              {
+                "id": "3601fc64392c6545",
+                "type": "leaf",
+                "state": {
+                  "type": "markdown",
+                  "state": {
+                    "file": "ARQUITECTURA/Instalaciones.md",
+                    "mode": "source",
+                    "source": false
+                  },
+                  "icon": "lucide-file",
+                  "title": "Instalaciones"
+                }
+              },
+              {
+                "id": "1f8bf5449e2dd7ae",
+                "type": "leaf",
+                "state": {
+                  "type": "markdown",
+                  "state": {
+                    "file": "ARQUITECTURA/BaseDeDatos/Configuraciones de bbdd.md",
+                    "mode": "source",
+                    "source": false
+                  },
+                  "icon": "lucide-file",
+                  "title": "Configuraciones de bbdd"
+                }
+              },
+              {
+                "id": "56a80fe1a659ad94",
+                "type": "leaf",
+                "state": {
+                  "type": "markdown",
+                  "state": {
+                    "file": "COSAS_ABIERTAS/Cosas abiertas.md",
+                    "mode": "source",
+                    "source": false
+                  },
+                  "icon": "lucide-file",
+                  "title": "Cosas abiertas"
+                }
+              },
+              {
+                "id": "c0ec7e4fbf2c7b34",
+                "type": "leaf",
+                "state": {
+                  "type": "markdown",
+                  "state": {
+                    "file": "Requerimientos/Codigo de pantallas.md",
+                    "mode": "source",
+                    "source": false
+                  },
+                  "icon": "lucide-file",
+                  "title": "Codigo de pantallas"
+                }
+              }
+            ],
+            "currentTab": 3
+          },
+          {
+            "id": "88f7d0a9423acf3b",
+            "type": "tabs",
+            "dimension": 75.74590952839269,
+            "children": [
+              {
+                "id": "9623dce96513d8ab",
+                "type": "leaf",
+                "state": {
+                  "type": "markdown",
+                  "state": {
+                    "file": "Documentacion/00 - Contexto principal (raíz).md",
+                    "mode": "source",
+                    "source": false
+                  },
+                  "icon": "lucide-file",
+                  "title": "00 - Contexto principal (raíz)"
+                }
+              },
+              {
+                "id": "d0ccd6a6e988769c",
+                "type": "leaf",
+                "state": {
+                  "type": "markdown",
+                  "state": {
+                    "file": "Documentacion/01 - Estado de desarrollo.md",
+                    "mode": "source",
+                    "source": false
+                  },
+                  "icon": "lucide-file",
+                  "title": "01 - Estado de desarrollo"
+                }
+              },
+              {
+                "id": "35e63d14c1025383",
+                "type": "leaf",
+                "state": {
+                  "type": "markdown",
+                  "state": {
+                    "file": "Documentacion/02 - Documentación técnica.md",
+                    "mode": "source",
+                    "source": false
+                  },
+                  "icon": "lucide-file",
+                  "title": "02 - Documentación técnica"
+                }
+              },
+              {
+                "id": "26d25a509b891585",
+                "type": "leaf",
+                "state": {
+                  "type": "markdown",
+                  "state": {
+                    "file": "Documentacion/03 - Hoja de ruta.md",
+                    "mode": "source",
+                    "source": false
+                  },
+                  "icon": "lucide-file",
+                  "title": "03 - Hoja de ruta"
+                }
+              },
+              {
+                "id": "bba350d579b8077f",
+                "type": "leaf",
+                "state": {
+                  "type": "markdown",
+                  "state": {
+                    "file": "Documentacion/04 - Diseño e interfaces.md",
+                    "mode": "source",
+                    "source": false
+                  },
+                  "icon": "lucide-file",
+                  "title": "04 - Diseño e interfaces"
+                }
+              },
+              {
+                "id": "97d3b7b58a44af9b",
+                "type": "leaf",
+                "state": {
+                  "type": "markdown",
+                  "state": {
+                    "file": "consultas sql utiles.md",
+                    "mode": "source",
+                    "source": false
+                  },
+                  "icon": "lucide-file",
+                  "title": "consultas sql utiles"
+                }
+              }
+            ],
+            "currentTab": 5
+          }
+        ],
+        "direction": "horizontal"
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "9d425b97d83dfff9",
+    "type": "split",
+    "children": [
+      {
+        "id": "136978d5927e726c",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "899f585eb82f5a48",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Explorador de archivos"
+            }
+          },
+          {
+            "id": "648097bb445ee5d0",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Buscar"
+            }
+          },
+          {
+            "id": "a67f8d6cf5ad3e15",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Marcadores"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "1724404e5c8786be",
+    "type": "split",
+    "children": [
+      {
+        "id": "6dd846c85a5e97b5",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "37d36b9658a3e6fc",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "ARQUITECTURA/Instalaciones.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Enlaces entrantes"
+            }
+          },
+          {
+            "id": "3c2f40440fa7d853",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "ARQUITECTURA/Instalaciones.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Enlaces salientes"
+            }
+          },
+          {
+            "id": "c5435b870ce37ee8",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Etiquetas"
+            }
+          },
+          {
+            "id": "e28a4667bf96cc2c",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "Todas las propiedades"
+            }
+          },
+          {
+            "id": "4ee2b07b8199a2c7",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "ARQUITECTURA/Instalaciones.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Esquema"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Abrir selector rápido": false,
+      "graph:Abrir vista gráfica": false,
+      "canvas:Crear nuevo lienzo": false,
+      "daily-notes:Abrir la nota de hoy": false,
+      "templates:Insertar plantilla": false,
+      "command-palette:Abrir paleta de comandos": false,
+      "bases:Crear nueva base": false
+    }
+  },
+  "active": "97d3b7b58a44af9b",
+  "lastOpenFiles": [
+    "Hoja de ruta actualizada.md",
+    "consultas sql utiles.md",
+    "Documentacion/05 - Contexto de continuidad.md",
+    "Documentacion/04 - Diseño e interfaces.md",
+    "Documentacion/03 - Hoja de ruta.md",
+    "Documentacion/02 - Documentación técnica.md",
+    "Documentacion/01 - Estado de desarrollo.md",
+    "Documentacion/00 - Contexto principal (raíz).md",
+    "Requerimientos/Codigo de pantallas.md",
+    "COSAS_ABIERTAS/Cosas abiertas.md",
+    "Requerimientos/Prompt contexto.md",
+    "Documentacion",
+    "ARQUITECTURA/BaseDeDatos/Configuraciones de bbdd.md",
+    "COSAS_ABIERTAS/SSMS22.lnk",
+    "COSAS_ABIERTAS/SQL Server Management Studio 22.lnk",
+    "ARQUITECTURA/Instalaciones.md",
+    "Requerimientos/Requerimientos.md",
+    "COSAS_ABIERTAS/GitHubDesktop.lnk",
+    "COSAS_ABIERTAS/VisualStudioCode.lnk",
+    "COSAS_ABIERTAS/Visual Studio Code.lnk",
+    "COSAS_ABIERTAS/Obsidian.lnk",
+    "COSAS_ABIERTAS/GitHub Desktop.lnk",
+    "COSAS_ABIERTAS",
+    "Requerimientos/Primer version 27 noviembre 2026.md",
+    "ARQUITECTURA/BaseDeDatos",
+    "Bienvenido.md"
+  ]
+}
