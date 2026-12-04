@@ -19,12 +19,6 @@ const ORANGE = '#E87522';
 
 import { API_URL } from '../config/api';
 
-
-/*const API_URL = Platform.OS === 'web'
-  ? 'http://localhost:3000'
-  : 'http://192.168.1.61:3000';*/
-
-  
 const STORAGE_KEY = '@sucursal_seleccionada';
 
 type Sucursal = {
@@ -57,7 +51,6 @@ export default function HomeScreen() {
           'ngrok-skip-browser-warning': 'true',
         },
       });
-
 
       if (!respuesta.ok) {
         throw new Error('No se pudieron obtener las sucursales');
@@ -225,7 +218,6 @@ export default function HomeScreen() {
         </TouchableOpacity>
 
         {/* BUSCAR MANUALMENTE */}
-        {/* BUSCAR MANUALMENTE */}
         <TouchableOpacity
           style={styles.actionCard}
           onPress={() => router.push('/search-product')}
@@ -241,6 +233,28 @@ export default function HomeScreen() {
 
             <Text style={styles.actionDescription}>
               Buscá por descripción o código de barras.
+            </Text>
+          </View>
+
+          <Text style={styles.arrow}>›</Text>
+        </TouchableOpacity>
+
+        {/* LISTADO DE PRECIOS */}
+        <TouchableOpacity
+          style={styles.actionCard}
+          onPress={() => router.push('/listado-precios')}
+        >
+          <View style={styles.actionIcon}>
+            <Text style={styles.iconText}>▤</Text>
+          </View>
+
+          <View style={styles.actionInfo}>
+            <Text style={styles.actionTitle}>
+              Listado de precios
+            </Text>
+
+            <Text style={styles.actionDescription}>
+              Compará los precios entre todas las sucursales.
             </Text>
           </View>
 
@@ -514,7 +528,6 @@ const styles = StyleSheet.create({
     padding: 15,
   },
   cancelText: {
-    // color: '#76685E',
     fontWeight: '600',
   },
 });

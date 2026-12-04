@@ -14,7 +14,8 @@ import {
     obtenerSucursales,
     crearSucursal,
     crearPromocion,
-    obtenerPromocionesPorProducto
+    obtenerPromocionesPorProducto,
+    obtenerListadoPrecios
 } from "./config/database";
 
 
@@ -406,6 +407,51 @@ app.get("/productos/:codigo/promociones", async (req, res) => {
 
         res.status(500).json({
             mensaje: "Error al obtener los mejores precios"
+        });
+    }
+});
+
+
+
+// =============================================
+// LISTADO COMPARATIVO DE PRECIOS
+// =============================================
+
+app.get("/listado-precios", async (req, res) => {
+    try {
+        const paginaParam = req.query.pagina ?? req.query.page;
+        const limiteParam = req.query.limite ?? req.query.limit;
+        const terminoParam = req.query.termino ?? req.query.q ?? req.query.search;
+
+        const pagina =
+            typeof paginaParam === "string" && paginaParam.trim() !== ""
+                ? Number(paginaParam)
+                : 1;
+
+        const limiteRaw =
+            typeof limiteParam === "string" && limiteParam.trim() !== ""
+                ? Number(limiteParam)
+                : 50;
+
+        const limite = Number.isFinite(limiteRaw) && limiteRaw > 0
+            ? Math.min(50, Math.floor(limiteRaw))
+            : 50;
+
+        const termino =
+            typeof terminoParam === "string" ? terminoParam.trim() : "";
+
+        const listado = await obtenerListadoPrecios({
+            pagina: Number.isFinite(pagina) && pagina > 0 ? Math.floor(pagina) : 1,
+            limite,
+            termino,
+        });
+
+        res.json(listado);
+    } catch (error) {
+        console.error("Error al obtener listado de precios:", error);
+
+        res.status(500).json({
+            mensaje: "Error al obtener el listado comparativo de precios"
         });
     }
 });

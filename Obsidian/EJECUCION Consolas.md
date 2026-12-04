@@ -11,7 +11,8 @@ npx.cmd ts-node-dev --respawn --transpile-only src/server.ts
 Conexión a SQL Server exitosa.
 
 ## Consola 2
-
+- El término 'ngrok' no se reconoce ... → [[instalacion ngrok]]
+- 
 PS C:\Users\crges> ngrok http 3000 --url https://donated-track-props.ngrok-free.dev
 
 ## Consola 3

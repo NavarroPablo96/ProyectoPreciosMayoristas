@@ -383,3 +383,160 @@ export async function obtenerPromocionesPorProducto(codigo: string) {
         throw error;
     }
 }
+
+
+
+
+// =============================================
+// OBTENER LISTADO COMPARATIVO DE PRECIOS (PAGINADO)
+// =============================================
+
+export interface OpcionesListadoPrecios {
+    pagina?: number;
+    limite?: number;
+    termino?: string;
+}
+
+export async function obtenerListadoPrecios(
+    opciones: OpcionesListadoPrecios = {}
+) {
+    try {
+        const paginaSegura = Math.max(1, Number(opciones.pagina) || 1);
+        const limiteRaw = Number(opciones.limite) || 50;
+        const limiteSeguro = Math.min(50, Math.max(1, limiteRaw));
+        const offset = (paginaSegura - 1) * limiteSeguro;
+        const terminoLimpio = (opciones.termino || "").trim();
+
+        // 1. Obtener todas las sucursales
+        const resultadoSucursales = await sql.query(`
+            SELECT
+                id_sucursal,
+                nombre
+            FROM SUCURSAL
+            ORDER BY
+                CASE
+                    WHEN LOWER(LTRIM(RTRIM(nombre))) = 'micursal'
+                    THEN 0
+                    ELSE 1
+                END,
+                nombre
+        `);
+
+        // 2. Obtener el precio vigente por sucursal y el mejor precio global
+        //    (sobre TODAS las sucursales, antes de filtrar o paginar)
+        const resultadoVigentes = await sql.query(`
+            WITH PromocionesOrdenadas AS (
+                SELECT
+                    P.id_producto,
+                    PR.descripcion,
+                    P.id_sucursal,
+                    S.nombre AS nombre_sucursal,
+                    P.precio_unitario,
+                    P.fecha_alta,
+                    P.nro_promocion,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY
+                            P.id_producto,
+                            P.id_sucursal
+                        ORDER BY
+                            P.fecha_alta DESC,
+                            P.nro_promocion DESC
+                    ) AS numero_fila
+                FROM PROMOCION P
+                INNER JOIN PRODUCTO PR
+                    ON P.id_producto = PR.id_producto
+                INNER JOIN SUCURSAL S
+                    ON P.id_sucursal = S.id_sucursal
+            ),
+            PreciosActuales AS (
+                SELECT
+                    id_producto,
+                    descripcion,
+                    id_sucursal,
+                    nombre_sucursal,
+                    precio_unitario,
+                    MIN(precio_unitario) OVER (
+                        PARTITION BY id_producto
+                    ) AS mejor_precio
+                FROM PromocionesOrdenadas
+                WHERE numero_fila = 1
+            )
+            SELECT
+                id_producto,
+                descripcion,
+                id_sucursal,
+                nombre_sucursal,
+                precio_unitario,
+                mejor_precio
+            FROM PreciosActuales
+            ORDER BY descripcion ASC, id_producto ASC, id_sucursal ASC;
+        `);
+
+        // 3. Agrupar por producto manteniendo el mejor precio global
+        const productosMap = new Map<
+            string,
+            {
+                id_producto: string;
+                descripcion: string;
+                mejor_precio: number;
+                precios: Record<string, number>;
+            }
+        >();
+
+        for (const fila of resultadoVigentes.recordset) {
+            if (!productosMap.has(fila.id_producto)) {
+                productosMap.set(fila.id_producto, {
+                    id_producto: fila.id_producto,
+                    descripcion: fila.descripcion,
+                    mejor_precio: Number(fila.mejor_precio),
+                    precios: {},
+                });
+            }
+
+            const producto = productosMap.get(fila.id_producto)!;
+            producto.precios[String(fila.id_sucursal)] = Number(
+                fila.precio_unitario
+            );
+        }
+
+        let listaProductos = Array.from(productosMap.values());
+
+        // 4. Filtrar por descripción o código de barras si se envía término
+        if (terminoLimpio.length > 0) {
+            const terminoLower = terminoLimpio.toLowerCase();
+            listaProductos = listaProductos.filter(
+                (prod) =>
+                    (prod.descripcion || "").toLowerCase().includes(terminoLower) ||
+                    String(prod.id_producto || "")
+                        .toLowerCase()
+                        .includes(terminoLower)
+            );
+        }
+
+        // 5. Aplicar paginación (máximo 50 por página)
+        const totalProductos = listaProductos.length;
+        const totalPaginas = Math.max(1, Math.ceil(totalProductos / limiteSeguro));
+        const paginaAjustada = Math.min(paginaSegura, totalPaginas);
+        const offsetAjustado = (paginaAjustada - 1) * limiteSeguro;
+        const productosPaginados = listaProductos.slice(
+            offsetAjustado,
+            offsetAjustado + limiteSeguro
+        );
+
+        return {
+            sucursales: resultadoSucursales.recordset,
+            productos: productosPaginados,
+            paginacion: {
+                totalProductos,
+                paginaActual: paginaAjustada,
+                limite: limiteSeguro,
+                totalPaginas,
+                hayMas: paginaAjustada < totalPaginas,
+                offset: offsetAjustado,
+            },
+        };
+    } catch (error) {
+        console.error("Error al obtener listado de precios:", error);
+        throw error;
+    }
+}
