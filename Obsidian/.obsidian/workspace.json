@@ -137,12 +137,12 @@
                 "state": {
                   "type": "markdown",
                   "state": {
-                    "file": "Tabla de precios, productos vs sucursales/Hoja de ruta.md",
+                    "file": "algunas cositas pendiente.md",
                     "mode": "source",
                     "source": false
                   },
                   "icon": "lucide-file",
-                  "title": "Hoja de ruta"
+                  "title": "algunas cositas pendiente"
                 }
               },
               {
@@ -389,6 +389,7 @@
   "active": "35e63d14c1025383",
   "lastOpenFiles": [
     "Tabla de precios, productos vs sucursales/Pendiente Criterio actualización de precios.md",
+    "algunas cositas pendiente.md",
     "Tabla de precios, productos vs sucursales/Hoja de ruta.md",
     "Tabla de precios, productos vs sucursales/Prompt mejorado.md",
     "EJECUCION Consolas.md",
